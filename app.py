@@ -29,3 +29,29 @@ if uploaded_file:
     print(docs)
     embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
     db = FAISS.from_documents(chunks, embeddings)
+    retriver=db.as_retriver(search_kwargs={'k':3})
+
+    generator = pipeline("text2text-generation", model="google/flan-t5-base", device=-1)
+    llm = HuggingFacePipeline(pipeline=generator)
+
+    chatbot = ConversationalRetrievalChain.from_llm(
+        llm=llm,
+        retriever=retriever
+    )
+
+    st.success("✅ PDF uploaded and processed!")
+
+    # --- Chat Interface ---
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+    user_input = st.text_input("Ask a question about the PDF:")
+
+    if user_input:
+        response = chatbot({"question": user_input, "chat_history": st.session_state.chat_history})
+        st.session_state.chat_history.append((user_input, response["answer"]))
+
+    # Display chat
+    for q, a in st.session_state.chat_history:
+        st.markdown(f"**You:** {q}")
+        st.markdown(f"**Bot:** {a}")
