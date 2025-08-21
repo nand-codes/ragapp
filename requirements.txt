@@ -1,0 +1,7 @@
+langchain
+langchain-community
+langchain_huggingface
+streamlit
+# pypdfsentence-transformers
+faiss-cpu
+transformers
